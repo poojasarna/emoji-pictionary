@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Emoji Pictionary 🎨</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- LANDING -->
+  <div id="screen-landing" class="screen active">
+    <div class="card center">
+      <h1>🎨 Emoji Pictionary</h1>
+      <p class="subtitle">Describe it with emojis. Guess it fast!</p>
+      <button class="btn btn-primary" onclick="showScreen('screen-host')">🎮 I'm the Host</button>
+      <button class="btn btn-secondary" onclick="showScreen('screen-join')">👋 Join a Game</button>
+    </div>
+  </div>
+
+  <!-- HOST SETUP -->
+  <div id="screen-host" class="screen">
+    <div class="card center">
+      <h2>🎮 Host Setup</h2>
+      <button class="btn btn-primary" onclick="createGame()">Create Game</button>
+      <button class="btn btn-ghost" onclick="showScreen('screen-landing')">← Back</button>
+    </div>
+  </div>
+
+  <!-- JOIN -->
+  <div id="screen-join" class="screen">
+    <div class="card center">
+      <h2>👋 Join Game</h2>
+      <input type="text" id="input-pin" placeholder="Enter 4-digit PIN" maxlength="4" inputmode="numeric"/>
+      <input type="text" id="input-name" placeholder="Your name" maxlength="20"/>
+      <button class="btn btn-primary" onclick="joinGame()">Join!</button>
+      <p id="join-error" class="error hidden"></p>
+      <button class="btn btn-ghost" onclick="showScreen('screen-landing')">← Back</button>
+    </div>
+  </div>
+
+  <!-- HOST LOBBY -->
+  <div id="screen-host-lobby" class="screen">
+    <div class="card center">
+      <h2>🎉 Game Ready!</h2>
+      <div class="pin-display">
+        <p>Share this PIN with your players:</p>
+        <div class="pin">
+          <span id="display-pin"></span>
+        </div>
+        <p class="url-hint">Players go to: <strong id="display-url"></strong></p>
+      </div>
+      <div class="player-list-section">
+        <h3>Players joined: <span id="player-count">0</span></h3>
+        <ul id="host-player-list" class="player-list"></ul>
+      </div>
+      <button class="btn btn-primary" id="start-btn" onclick="startGame()">🚀 Start Game</button>
+      <p class="hint">Need at least 2 players</p>
+    </div>
+  </div>
+
+  <!-- PLAYER LOBBY -->
+  <div id="screen-player-lobby" class="screen">
+    <div class="card center">
+      <h2>✅ You're in!</h2>
+      <p>Welcome, <strong id="display-player-name"></strong>!</p>
+      <p class="subtitle">Waiting for the host to start...</p>
+      <div class="spinner">⏳</div>
+      <h3>Players in the game:</h3>
+      <ul id="player-lobby-list" class="player-list"></ul>
+    </div>
+  </div>
+
+  <!-- ARTIST SCREEN -->
+  <div id="screen-artist" class="screen">
+    <div class="card">
+      <div class="role-badge artist">🎨 You're the Emoji Artist!</div>
+      <div class="word-reveal">
+        <p>Your word is:</p>
+        <h2 id="artist-word"></h2>
+      </div>
+      <div class="emoji-input-section">
+        <p>Type emojis to describe it (no letters or numbers!):</p>
+        <div class="emoji-row">
+          <input type="text" id="emoji-input" placeholder="Type emojis here... 🍕🌈" maxlength="50"/>
+          <button class="btn btn-primary" onclick="sendEmojis()">Send!</button>
+        </div>
+        <p class="hint">Use your keyboard emoji picker: <strong>Windows:</strong> Win + . &nbsp;|&nbsp; <strong>Mac:</strong> Cmd + Ctrl + Space</p>
+      </div>
+      <div id="artist-waiting" class="hidden">
+        <p class="subtitle">Emojis sent! Watching guesses come in... 👀</p>
+        <div class="emojis-display" id="artist-emojis-display"></div>
+      </div>
+      <div id="timer-bar-container">
+        <div id="timer-bar"></div>
+        <span id="timer-label">60s</span>
+      </div>
+    </div>
+    <!-- HOST CONTROLS (only visible to host if host is also playing — handled by host panel) -->
+  </div>
+
+  <!-- GUESSER SCREEN -->
+  <div id="screen-guesser" class="screen">
+    <div class="card">
+      <div class="role-badge guesser">🔍 Guess the Word!</div>
+      <p>Artist: <strong id="current-artist-name"></strong></p>
+      <div class="emojis-display big" id="guesser-emojis">
+        <span class="waiting-text">Waiting for emojis... 👀</span>
+      </div>
+      <div id="timer-bar-container-guesser">
+        <div id="timer-bar-guesser"></div>
+        <span id="timer-label-guesser">60s</span>
+      </div>
+      <div class="guess-input-section">
+        <input type="text" id="guess-input" placeholder="Type your guess..." maxlength="50"/>
+        <button class="btn btn-primary" onclick="submitGuess()">Guess!</button>
+      </div>
+      <p id="guess-feedback" class="hidden"></p>
+    </div>
+  </div>
+
+  <!-- HOST CONTROL PANEL (shown on top during game for host) -->
+  <div id="host-panel" class="host-panel hidden">
+    <div class="host-panel-inner">
+      <span>🎮 Host Controls</span>
+      <span id="host-timer-display">⏱ 60s</span>
+      <button class="btn btn-sm btn-danger" onclick="forceReveal()">Skip / Reveal</button>
+    </div>
+  </div>
+
+  <!-- REVEAL SCREEN -->
+  <div id="screen-reveal" class="screen">
+    <div class="card center">
+      <div id="reveal-result"></div>
+      <div class="word-big" id="reveal-word"></div>
+      <div class="reveal-emojis" id="reveal-emojis"></div>
+      <div class="scoreboard-mini">
+        <h3>Scores:</h3>
+        <ul id="reveal-scoreboard"></ul>
+      </div>
+      <p class="hint">Next turn starting soon...</p>
+    </div>
+  </div>
+
+  <!-- SCOREBOARD BETWEEN TURNS -->
+  <div id="screen-scoreboard" class="screen">
+    <div class="card center">
+      <h2>📊 Scoreboard</h2>
+      <ul id="mid-scoreboard" class="scoreboard-list"></ul>
+      <p class="hint">Next turn starting soon...</p>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="screen-gameover" class="screen">
+    <div class="card center">
+      <h1>🏆 Game Over!</h1>
+      <p class="subtitle">Final Scores:</p>
+      <ul id="final-scoreboard" class="scoreboard-list"></ul>
+      <div id="winner-display"></div>
+      <button class="btn btn-primary" id="play-again-btn" onclick="playAgain()" style="display:none">🔄 Play Again</button>
+    </div>
+  </div>
+
+  <!-- CHAT PANEL (shown during game) -->
+  <div id="chat-panel" class="chat-panel hidden">
+    <div class="chat-header" onclick="toggleChat()">
+      💬 Chat <span id="chat-toggle-icon">▲</span>
+      <span id="chat-unread" class="chat-unread hidden">0</span>
+    </div>
+    <div id="chat-body" class="chat-body">
+      <div id="chat-messages" class="chat-messages"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="Say something..." maxlength="200" />
+        <button class="btn btn-sm btn-primary" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
